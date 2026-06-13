@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Планер • День · Неделя · Месяц</title>
+
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%236366f1'/%3E%3Ctext x='50' y='68' font-size='44' text-anchor='middle' fill='white'%3E📅%3C/text%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Боковая панель -->
+      <div class="sidebar">
+        <div class="logo">📅 Планер</div>
+
+        <div class="user-profile">
+          <div
+            class="avatar"
+            id="avatar"
+            onclick="triggerFileUpload()"
+            title="Нажмите, чтобы загрузить фото"
+          >
+            👤
+          </div>
+          <div>
+            <div id="username-display">Гость</div>
+            <small>Не авторизован</small>
+          </div>
+          <input
+            type="file"
+            id="avatar-upload"
+            accept="image/*"
+            style="display: none"
+            onchange="uploadAvatar(this)"
+          />
+          <button
+            onclick="resetAvatar()"
+            class="avatar-reset-btn"
+            title="Удалить фото"
+          >
+            🗑️
+          </button>
+        </div>
+
+        <ul class="nav" id="nav-menu">
+          <li>
+            <a
+              href="#"
+              data-view="calendar"
+              class="active"
+              onclick="switchView('calendar')"
+              >📅 Календарь</a
+            >
+          </li>
+          <li>
+            <a href="#" data-view="day" onclick="switchView('day')"
+              >📌 Сегодня</a
+            >
+          </li>
+          <li>
+            <a href="#" data-view="goals" onclick="switchView('goals')"
+              >🎯 Долгосрочные цели</a
+            >
+          </li>
+          <li>
+            <a href="#" data-view="all" onclick="showAllTasksView()"
+              >📋 Все задачи</a
+            >
+          </li>
+        </ul>
+
+        <button onclick="showLoginModal()" class="btn-secondary">
+          Войти / Регистрация
+        </button>
+        <button onclick="goToToday()" class="btn-primary">
+          Перейти на сегодня
+        </button>
+      </div>
+
+      <!-- Основная область -->
+      <div class="main">
+        <div class="header">
+          <h1 id="page-title">Календарь</h1>
+          <div class="period-controls">
+            <button onclick="prevPeriod()">←</button>
+            <span id="current-period"></span>
+            <button onclick="nextPeriod()">→</button>
+          </div>
+        </div>
+
+        <!-- Вид: Календарь -->
+        <div id="calendar-view">
+          <div class="calendar">
+            <h2 id="month-year"></h2>
+            <div class="calendar-grid" id="calendar-grid"></div>
+          </div>
+        </div>
+
+        <!-- Вид: Сегодня -->
+        <div id="day-view" style="display: none">
+          <div class="calendar">
+            <h2 id="today-full-date"></h2>
+            <div class="task-panel">
+              <h3>Задачи на сегодня</h3>
+              <div class="task-input">
+                <input
+                  type="text"
+                  id="quick-task"
+                  placeholder="Добавьте новую задачу..."
+                />
+                <button onclick="addQuickTask()">Добавить</button>
+              </div>
+              <ul class="task-list" id="today-tasks-full"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Вид: Долгосрочные цели -->
+        <div id="goals-view" style="display: none">
+          <div class="goals-panel">
+            <div class="goals-header">
+              <h2>🎯 Долгосрочные цели</h2>
+              <button onclick="showAddGoalModal()" class="add-goal-btn">
+                + Новая цель
+              </button>
+            </div>
+            <ul class="task-list" id="goals-list"></ul>
+          </div>
+        </div>
+
+        <!-- Вид: Все задачи -->
+        <div id="all-tasks-view" style="display: none">
+          <div class="all-tasks">
+            <h2>📋 Все задачи</h2>
+            <div id="all-tasks-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Модальное окно: задачи дня -->
+    <div class="modal" id="day-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modal-date"></h2>
+          <button onclick="closeModal()" class="close-btn">×</button>
+        </div>
+        <div class="task-input">
+          <input type="text" id="modal-task-input" placeholder="Новая задача" />
+          <button onclick="addTaskFromModal()">Добавить</button>
+        </div>
+        <ul class="task-list" id="modal-tasks"></ul>
+      </div>
+    </div>
+
+    <!-- Модальное окно: новая цель -->
+    <div class="modal" id="goal-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Новая долгосрочная цель</h2>
+          <button onclick="closeGoalModal()" class="close-btn">×</button>
+        </div>
+        <input type="text" id="goal-title" placeholder="Название цели" />
+        <input type="date" id="goal-deadline" />
+        <button onclick="addNewGoal()" class="submit-goal-btn">
+          Добавить цель
+        </button>
+      </div>
+    </div>
+
+    <!-- Модальное окно: логин -->
+    <div class="modal" id="login-modal">
+      <div class="modal-content">
+        <h2>Вход / Регистрация</h2>
+        <input type="text" id="login-username" placeholder="Введите ваше имя" />
+        <button onclick="loginUser()" class="login-btn">Войти</button>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
